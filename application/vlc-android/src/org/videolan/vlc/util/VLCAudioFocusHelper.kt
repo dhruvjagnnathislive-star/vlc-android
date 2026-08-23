@@ -81,20 +81,8 @@ class VLCAudioFocusHelper(private val service: PlaybackService) {
     }
 
     @TargetApi(Build.VERSION_CODES.O)
-    private fun requestAudioFocus() = if (AndroidUtil.isOOrLater) {
-        val attributes = AudioAttributes.Builder()
-                .setContentType(if (service.isVideoPlaying) AudioAttributes.CONTENT_TYPE_MOVIE else AudioAttributes.CONTENT_TYPE_MUSIC)
-                .build()
-        audioFocusRequest = AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
-                .setOnAudioFocusChangeListener(audioFocusListener)
-                .setWillPauseWhenDucked(podcastPlaying)
-                .setAudioAttributes(attributes)
-                .build()
-        audioManager.requestAudioFocus(audioFocusRequest)
-    } else {
-        audioManager.requestAudioFocus(audioFocusListener,
-                AudioManager.STREAM_MUSIC, AudioManager.AUDIOFOCUS_GAIN)
-    }
+    private fun requestAudioFocus() = AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+
 
     private fun createOnAudioFocusChangeListener(): AudioManager.OnAudioFocusChangeListener {
         return object : AudioManager.OnAudioFocusChangeListener {
@@ -104,6 +92,7 @@ class VLCAudioFocusHelper(private val service: PlaybackService) {
             private var wasPlaying = false
 
             override fun onAudioFocusChange(focusChange: Int) {
+                return
                 /*
              * Pause playback during alerts and notifications
              */
